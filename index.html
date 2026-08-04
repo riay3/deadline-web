@@ -14295,11 +14295,18 @@ const UI = {
         const pp=el.querySelector('.fp-paper');
         if(fr && pp && pp.getBoundingClientRect){
           const sizeIt=()=>{ try{
+            /* v163: the frame is fitted ANAMORPHICALLY to the live paper so the engraved
+               inner box always frames it with an even cream gap (measured box: x 13.5%-83.5%,
+               y 14.0%-81.9% of the asset) — the old fixed-aspect fit left the box's blank
+               bottom + corner peeking out under shorter papers. */
             const pr=UI.grect(pp), er=UI.grect(el);
-            const fw=pr.width/0.727;
+            const fw=(pr.width*1.03)/0.700;
+            const fh=(pr.height*1.06)/0.679;
             fr.style.width=Math.round(fw)+'px';
+            fr.style.height=Math.round(fh)+'px';
             fr.style.left=Math.round(pr.left-er.left+pr.width/2)+'px';
             fr.style.top=Math.round(pr.top-er.top+pr.height/2)+'px';
+            fr.style.transform='translate(-48.5%,-47.95%)';
             fr.style.opacity='1';
           }catch(e){} };
           requestAnimationFrame(sizeIt);
