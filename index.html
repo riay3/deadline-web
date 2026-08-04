@@ -8426,7 +8426,7 @@ const RELICS = {
     desc:'Unused Coffee carries over to your next turn.' },
   /* v154 item 15: BOSS TROPHIES — each unlocks by putting its boss on the front page once */
   exclusive:{ name:'The Exclusive', icon:'\u{1F5DE}\uFE0F',
-    desc:'A card that is the ONLY copy of itself in your deck is played twice. Nobody else has this story.' },
+    desc:'The first card you play each turn that is the ONLY copy of itself in your deck is played twice. Nobody else has this story.' },   /* v162 item 2: once per turn */
   virality:{ name:'Virality', icon:'\u{1F9EA}',
     desc:'At the start of each turn, a random non-upgraded card in your hand is upgraded for the rest of the fight. It\u2019s catching.' },
   overtime:{ name:'Overtime', icon:'\u23F0',
@@ -13129,7 +13129,7 @@ function startPlayerTurn(first){
   Cb.freeSkill=false;
   /* v135 item 2: the Slop powered down mid-enemy-turn — the fight is over, draw NOTHING */
   if(Cb.kind==='slop' && (Cb.slopDying || Cb.enemies.every(e=>e.hp<=0))) return;
-  Cb.cardsPlayedThisTurn=0; Cb.attacksThisTurn=0; Cb.skillsThisTurn=0; Cb._fpAtk=0; Cb.cutsThisTurn=0; Cb._flowTurn=0; Cb.doubleNext=false;
+  Cb.cardsPlayedThisTurn=0; Cb.attacksThisTurn=0; Cb.skillsThisTurn=0; Cb._fpAtk=0; Cb.cutsThisTurn=0; Cb._flowTurn=0; Cb.doubleNext=false; Cb.exclusiveUsedThisTurn=false;   /* v162 item 2 */
   /* v132 item 5: the DEFLECTION GRID refills at the top of every player turn */
   if(Cb.kind==='influencer' && Cb.infPhase===2){ Cb.infCapLeft=(typeof INF_TURN_CAP!=='undefined')?INF_TURN_CAP:45; try{ UI.infCapSync && UI.infCapSync(); }catch(err){} }
   Cb.energy=S.maxEnergy;
@@ -13215,8 +13215,12 @@ function effCost(c){
 function maybeExclusiveReplay(c, target, d){
   try{
     if(!Cb || Cb.over || !S.relics.includes('exclusive') || d.unplayable) return false;
+    /* v162 item 2: ONCE PER TURN — only the FIRST unique card each turn doubles
+       (unlimited doubles, and the v160 PA-chain, were overpowered) */
+    if(Cb.exclusiveUsedThisTurn) return false;
     let solo=0; try{ solo=(S.deck||[]).filter(x=>x.id===c.id).length; }catch(err){ solo=0; }
     if(solo!==1) return false;
+    Cb.exclusiveUsedThisTurn=true;
     Cb.busy=true;
     try{ if(UI.exclusiveFx) UI.exclusiveFx(d.name); else UI.floatDmg('player-fig','\u{1F5DE} THE EXCLUSIVE \u00d72','#e0b34a',true); }catch(err){}
     try{ UI.renderCombat(); }catch(err){}
